@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import mujoco,sys; print\\(mujoco.__version__\\); m=mujoco.MjModel.from_xml_path\\('armpi_final.xml'\\); print\\(m.nq, m.nbody\\)\")"
+    ]
+  }
+}

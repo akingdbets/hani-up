@@ -1,0 +1,223 @@
+<mujoco model="armpi_custom">
+<!--
+  ═══════════════════════════════════════════════════════════════
+  ARMPi-FPV 실측 정합 최종본 (2026-08-04)
+  - 팔 5관절 kp/kv/damping: 실물 4종 자극 자동튜닝 (오차 1.0~1.3도)
+  - 그리퍼: 실측 백래시(~1.8도)를 frictionloss=0.2(4관절 분산)로 재현
+  - 부팅자세: 공식 initMove 실측 일치 (keyframe + ctrl)
+  ★ 사용 주의: 실물 속도(최대 273도/s)를 재현하려면 ctrl에 목표를
+    즉시 주지 말고, "목표+이동시간" 방식으로 setpoint를 시간에 걸쳐
+    램프해야 함 (servo.py 방식). ctrl 직접 지정 시 4배 빠르게 움직임.
+  ═══════════════════════════════════════════════════════════════
+-->
+
+  
+  <compiler angle="radian" meshdir="STL, STP, FINAL" autolimits="true" />
+  <option timestep="0.001" gravity="0 0 -9.81" />
+  <visual><global offwidth="1920" offheight="1080" /></visual>
+  <default>
+    <joint type="hinge" damping="0.05" armature="0.005" />
+    <geom type="mesh" density="1000" rgba="0.75 0.78 0.85 1" contype="0" conaffinity="0" />
+    <site type="sphere" size="0.004" rgba="1 0.25 0.25 0.5" group="4" />
+    <default class="finger"><geom contype="1" conaffinity="1" condim="4" friction="1 0.005 0.0001" /></default>
+    <default class="object"><geom contype="1" conaffinity="1" condim="4" solref="0.002 1" priority="1" /></default>
+  </default>
+  <asset>
+    <texture type="2d" name="grid" builtin="checker" width="256" height="256" rgb1="0.2 0.25 0.3" rgb2="0.25 0.3 0.35" />
+    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.1" />
+    <mesh name="l_link_i" file="l_link_i.stl" scale="0.001 0.001 0.001" />
+    <mesh name="l_link" file="l_link.STL" scale="1 1 1" />
+    <mesh name="l_link_tip" file="l_link_tip.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link2_H-bracket_real" file="link2_H-bracket_real.stl" scale="0.001 0.001 0.001" />
+    <mesh name="base_link_motor" file="base_link_motor.STL" scale="1 1 1" />
+    <mesh name="r_link" file="r_link.STL" scale="1 1 1" />
+    <mesh name="r_link_tip" file="r_link_tip.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link5" file="link5.STL" scale="1 1 1" />
+    <mesh name="r_link_i" file="r_link_i.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link1_motor" file="link1_motor.STL" scale="1 1 1" />
+    <mesh name="link4_body" file="link4_body_real.stl" scale="0.001 0.001 0.001" />
+    <mesh name="link3_motor_lower" file="link3_motor_lower.STL" scale="1 1 1" />
+    <mesh name="link3_motor_upper" file="link3_motor_upper.STL" scale="1 1 1" />
+    <mesh name="link4_motor" file="link4_motor.STL" scale="1 1 1" />
+    <mesh name="gripper_base" file="gripper_base.STL" scale="1 1 1" />
+    <mesh name="base_link_body" file="base_link_body.STL" scale="1 1 1" />
+    <mesh name="link1_body" file="link1_body.STL" scale="1 1 1" />
+    <mesh name="camera_link" file="camera_link.STL" scale="1 1 1" />
+    <mesh name="link3_body" file="link3_body_real.stl" scale="0.001 0.001 0.001" />
+  </asset>
+  <worldbody>
+    <light pos="0.4 -0.4 1.2" dir="-0.4 0.4 -1" diffuse="0.9 0.9 0.9" />
+    <geom name="floor" type="plane" size="1.5 1.5 0.05" material="grid" contype="1" conaffinity="1" />
+    <body name="base_link" pos="0 0 0">
+      <geom mesh="base_link_motor" pos="0 0 0" quat="1 0 0 0" />
+      <geom mesh="base_link_body" pos="0 0 0" quat="1 0 0 0" />
+      <body name="link1" pos="0 0 0.028505">
+        <joint name="joint1" pos="0 0 0" axis="0 0 1" range="-2.0944 2.0944" damping="0.143" armature="0.01" frictionloss="0.02"/>
+        <geom mesh="link1_motor" pos="0 -0.0028 0" quat="1 0 0 0" />
+        <geom mesh="link1_body" pos="0 0 0" quat="1 0 0 0" />
+        <site name="s_link1" pos="0 0 0" size="0.005" />
+        <body name="link2" pos="0 0 0.0361">
+          <joint name="joint2" pos="0 0 0" axis="1 0 0" range="-1.5708 1.5708" damping="0.204" armature="0.01" frictionloss="0.02"/>
+          <geom mesh="link2_H-bracket_real" pos="0 0 0" quat="0.707107 -0.707107 0 0" />
+          <site name="s_link2" pos="0 0 0" size="0.005" />
+          <body name="link3" pos="0 0 0.10048">
+            <joint name="joint3" pos="0 0 0" axis="1 0 0" range="-2.0944 2.0944" damping="0.181" armature="0.01" frictionloss="0.02"/>
+            <geom mesh="link3_motor_lower" pos="0 0 0" quat="1 0 0 0" />
+            <geom mesh="link3_motor_upper" pos="0 0 0" quat="1 0 0 0" />
+            <geom mesh="link3_body" pos="-0.000738 0.000008 0.047358" quat="0.000000 0.707107 0.707107 0.000000" />
+            <site name="s_link3" pos="0 0 0" size="0.005" />
+            <body name="link4" pos="0 0 0.094714">
+              <joint name="joint4" pos="0 0 0" axis="1 0 0" range="-2.0944 2.0944" damping="0.244" armature="0.01" frictionloss="0.02"/>
+              <geom mesh="link4_body" pos="0.000212 0.000261 -0.000103" quat="0.000000 -0.707107 0.000000 0.707107" />
+              <geom mesh="link4_motor" pos="0 0 0" quat="1 0 0 0" />
+              <geom mesh="camera_link" pos="0 -0.042169 0.046483" quat="1 0 0 0" />
+              <site name="s_link4" pos="0 0 0" size="0.005" />
+              <body name="link5" pos="0 0 0.05071">
+                <joint name="joint5" pos="0 0 0" axis="0 0 1" range="-2.0944 2.0944" damping="0.155" armature="0.01" frictionloss="0.02"/>
+                <geom mesh="link5" pos="0 0 0" quat="1 0 0 0" />
+                <geom mesh="gripper_base" pos="0 0 0" quat="1 0 0 0" />
+                <site name="s_link5" pos="0 0 0" size="0.005" />
+                <body name="l_link" pos="-0.01401 -0.00603 0.03253">
+                  <joint name="l_joint" pos="0 0 0" axis="0.0017 -1 0.0003" range="-0.8727 0.0873" frictionloss="0.2"/>
+                  <geom mesh="l_link" pos="0 0 0" quat="0.581865 -0.582455 0.400608 0.402109" class="finger" />
+                  <site name="s_l_link" pos="0 0 0" size="0.005" />
+                  <body name="l_link_tip" pos="-0.022329 0.001441 0.018507">
+                    <joint name="l_tip_joint" pos="0 0 0" axis="0.0022 -1 -0.0005" range="-2.0944 2.0944" frictionloss="0.2"/>
+                    <geom mesh="l_link_tip" pos="0.008984 0.000011 0.018962" quat="-0.598091 0.596959 0.378679 0.377531" class="finger" friction="4 0.005 0.0001" />
+                    <site name="s_l_link_tip" pos="0 0 0" size="0.005" />
+                    <site name="touch_l" pos="0.005799 0.001352 0.053021" size="0.007" />
+                  </body>
+                </body>
+                <body name="r_link" pos="0.01399 -0.00748 0.03255">
+                  <joint name="r_joint" pos="0 0 0" axis="-0.0016 1 -0.0003" range="-0.8727 0.0873" frictionloss="0.2"/>
+                  <geom mesh="r_link" pos="0 0 0" quat="0.49287 -0.494435 0.506085 0.50645" class="finger" />
+                  <site name="s_r_link" pos="0 0 0" size="0.005" />
+                  <body name="r_link_tip" pos="0.022308 0.003065 0.018507">
+                    <joint name="r_tip_joint" pos="0 0 0" axis="0.0019 -1 0.0011" range="-2.0944 2.0944" frictionloss="0.2"/>
+                    <geom mesh="r_link_tip" pos="-0.009007 0.006004 0.018949" quat="-0.377552 -0.378272 0.596941 -0.598353" class="finger" friction="4 0.005 0.0001" />
+                    <site name="s_r_link_tip" pos="0 0 0" size="0.005" />
+                    <site name="touch_r" pos="-0.005845 0.004685 0.053012" size="0.007" />
+                  </body>
+                </body>
+                <body name="l_link_i" pos="-0.005024 0.001491 0.051503">
+                  <joint name="l_in_joint" pos="0 0 0" axis="0.0017 -1 0.0003" range="-2.0944 2.0944" />
+                  <geom mesh="l_link_i" pos="-0.000005 0.003 -0.000001" quat="0.238996 0.240034 -0.664996 0.665616" class="finger" />
+                  <site name="s_l_link_i" pos="0 0 0" size="0.005" />
+                </body>
+                <body name="r_link_i" pos="0.004971 0.001507 0.051496">
+                  <joint name="r_in_joint" pos="0 0 0" axis="-0.0016 1 -0.0003" range="-2.0944 2.0944" />
+                  <geom mesh="r_link_i" pos="-0.000005 0.003 -0.000001" quat="0.665092 0.665263 -0.239305 0.240439" class="finger" />
+                  <site name="s_r_link_i" pos="0 0 0" size="0.005" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="cube_red" pos="-0.06 0.12 0.0152">
+      <freejoint />
+      <geom type="box" size="0.015 0.015 0.015" rgba="0.9 0.15 0.15 1" mass="0.04" class="object" />
+    </body>
+    <body name="cube_green" pos="-0.04 0.20 0.0152">
+      <freejoint />
+      <geom type="box" size="0.015 0.015 0.015" rgba="0.15 0.8 0.2 1" mass="0.04" class="object" />
+    </body>
+    <body name="cube_blue" pos="0.06 0.17 0.0152">
+      <freejoint />
+      <geom type="box" size="0.015 0.015 0.015" rgba="0.15 0.3 0.9 1" mass="0.04" class="object" />
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="l_link" body2="l_link_i" />
+    <exclude body1="l_link_i" body2="l_link_tip" />
+    <exclude body1="r_link" body2="r_link_i" />
+    <exclude body1="r_link_i" body2="r_link_tip" />
+  </contact>
+  <actuator>
+    <position name="m_joint1" joint="joint1" kp="89.8" kv="3.52" ctrlrange="-2.0944 2.0944" forcerange="-1.67 1.67" />
+    <position name="m_joint2" joint="joint2" kp="75.5" kv="2.91" ctrlrange="-1.5708 1.5708" forcerange="-2.45 2.45" />
+    <position name="m_joint3" joint="joint3" kp="52.0" kv="2.29" ctrlrange="-2.0944 2.0944" forcerange="-1.67 1.67" />
+    <position name="m_joint4" joint="joint4" kp="57.3" kv="2.13" ctrlrange="-2.0944 2.0944" forcerange="-1.67 1.67" />
+    <position name="m_joint5" joint="joint5" kp="85.5" kv="2.78" ctrlrange="-2.0944 2.0944" forcerange="-1.67 1.67" />
+    <position name="m_r_joint" joint="r_joint" kp="15" ctrlrange="-0.8727 0.0873" forcerange="-1.6 1.6" />
+  </actuator>
+  <equality>
+    <joint joint1="l_joint" joint2="r_joint" polycoef="0 1 0 0 0" />
+    <connect name="loop_l" body1="l_link_tip" body2="l_link_i" anchor="0.008984 0.000011 0.018962" />
+    <connect name="loop_r" body1="r_link_tip" body2="r_link_i" anchor="-0.008996 0.000004 0.018956" />
+  </equality>
+  <sensor>
+    <force name="F_s_link1" site="s_link1" />
+    <torque name="T_s_link1" site="s_link1" />
+    <force name="F_s_link2" site="s_link2" />
+    <torque name="T_s_link2" site="s_link2" />
+    <force name="F_s_link3" site="s_link3" />
+    <torque name="T_s_link3" site="s_link3" />
+    <force name="F_s_link4" site="s_link4" />
+    <torque name="T_s_link4" site="s_link4" />
+    <force name="F_s_link5" site="s_link5" />
+    <torque name="T_s_link5" site="s_link5" />
+    <force name="F_s_l_link" site="s_l_link" />
+    <torque name="T_s_l_link" site="s_l_link" />
+    <force name="F_s_r_link" site="s_r_link" />
+    <torque name="T_s_r_link" site="s_r_link" />
+    <force name="F_s_l_link_i" site="s_l_link_i" />
+    <torque name="T_s_l_link_i" site="s_l_link_i" />
+    <force name="F_s_r_link_i" site="s_r_link_i" />
+    <torque name="T_s_r_link_i" site="s_r_link_i" />
+    <force name="F_s_l_link_tip" site="s_l_link_tip" />
+    <torque name="T_s_l_link_tip" site="s_l_link_tip" />
+    <force name="F_s_r_link_tip" site="s_r_link_tip" />
+    <torque name="T_s_r_link_tip" site="s_r_link_tip" />
+    <jointpos name="pos_joint1" joint="joint1" />
+    <jointvel name="vel_joint1" joint="joint1" />
+    <actuatorfrc name="afrc_joint1" actuator="m_joint1" />
+    <jointpos name="pos_joint2" joint="joint2" />
+    <jointvel name="vel_joint2" joint="joint2" />
+    <actuatorfrc name="afrc_joint2" actuator="m_joint2" />
+    <jointpos name="pos_joint3" joint="joint3" />
+    <jointvel name="vel_joint3" joint="joint3" />
+    <actuatorfrc name="afrc_joint3" actuator="m_joint3" />
+    <jointpos name="pos_joint4" joint="joint4" />
+    <jointvel name="vel_joint4" joint="joint4" />
+    <actuatorfrc name="afrc_joint4" actuator="m_joint4" />
+    <jointpos name="pos_joint5" joint="joint5" />
+    <jointvel name="vel_joint5" joint="joint5" />
+    <actuatorfrc name="afrc_joint5" actuator="m_joint5" />
+    <jointpos name="pos_r_joint" joint="r_joint" />
+    <jointvel name="vel_r_joint" joint="r_joint" />
+    <actuatorfrc name="afrc_r_joint" actuator="m_r_joint" />
+    <jointpos name="pos_l_joint" joint="l_joint" />
+    <jointvel name="vel_l_joint" joint="l_joint" />
+    <jointpos name="pos_l_in_joint" joint="l_in_joint" />
+    <jointvel name="vel_l_in_joint" joint="l_in_joint" />
+    <jointpos name="pos_r_in_joint" joint="r_in_joint" />
+    <jointvel name="vel_r_in_joint" joint="r_in_joint" />
+    <jointpos name="pos_l_tip_joint" joint="l_tip_joint" />
+    <jointvel name="vel_l_tip_joint" joint="l_tip_joint" />
+    <jointpos name="pos_r_tip_joint" joint="r_tip_joint" />
+    <jointvel name="vel_r_tip_joint" joint="r_tip_joint" />
+    <touch name="tch_touch_l" site="touch_l" />
+    <touch name="tch_touch_r" site="touch_r" />
+      <!-- augment_xml.py: 동적하중 검증용 (재조립 후 재실행) -->
+    <accelerometer name="acc_s_link1" site="s_link1"/>
+    <gyro name="gyro_s_link1" site="s_link1"/>
+    <accelerometer name="acc_s_link2" site="s_link2"/>
+    <gyro name="gyro_s_link2" site="s_link2"/>
+    <accelerometer name="acc_s_link3" site="s_link3"/>
+    <gyro name="gyro_s_link3" site="s_link3"/>
+    <accelerometer name="acc_s_link4" site="s_link4"/>
+    <gyro name="gyro_s_link4" site="s_link4"/>
+    <accelerometer name="acc_s_link5" site="s_link5"/>
+    <gyro name="gyro_s_link5" site="s_link5"/>
+  </sensor>
+  <keyframe>
+    <key name="open_home"
+     qpos="0 0.523599 -1.36136 -1.75929 0 0 0 0 0 0 0
+           -0.06 0.12 0.0152 1 0 0 0
+           -0.04 0.20 0.0152 1 0 0 0
+            0.06 0.17 0.0152 1 0 0 0"
+     ctrl="0 0.523599 -1.36136 -1.75929 0 0.087" />
+  </keyframe>
+</mujoco>
