@@ -94,18 +94,18 @@ PLACE_RETREAT_OFFSET = np.array([0.0, 0.0, 0.04])
 
 # ── run_sorting_demo.py 의 동작 타이밍(초) ─────────────────────────────
 T_BASE_AIM = 1.5
-T_APPROACH = 2.6
+T_APPROACH = 2.0
 T_DESCEND = 2.0
 T_ALIGN = 0.8
-T_CLOSE = 1.0
+T_CLOSE = 0.8
 T_LIFT = 1.0
-T_HOME_PICK = 2.0
-T_BASE_PLACE = 1.5
-T_PLACE_APPROACH = 1.8
+T_HOME_PICK = 1.5
+T_BASE_PLACE = 1.0
+T_PLACE_APPROACH = 1.6
 T_PLACE_DESCEND = 1.5
-T_RELEASE = 0.7
-T_PLACE_RETREAT = 1.0
-T_HOME_PLACE = 1.5
+T_RELEASE = 1.8
+T_PLACE_RETREAT = 0.6
+T_HOME_PLACE = 1.0
 T_FACE_FRONT = 1.5
 
 # 탑 위치: 정면(+y) 기준 왼쪽 90도 = -x 방향 (run_sorting_demo.STACK_XY 와 동일)
@@ -361,8 +361,11 @@ def run(xml_path, obj_list, place_xy, out_path, obj_yaws=None, seed=0,
         move_arm(q, duration)
 
     def set_gripper(value, duration):
-        data.ctrl[grip_act] = value
-        hold(duration)
+        start = data.ctrl[grip_act]
+        n = max(1, int(duration / sim_dt))
+        for i in range(1, n + 1):
+            data.ctrl[grip_act] = start + (value - start) * (i / n)
+            sim_step()
 
     def weld_grasp(name):
         if np.linalg.norm(data.xpos[cube_bid[name]] - tcp()) > GRASP_DIST:

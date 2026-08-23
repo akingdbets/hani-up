@@ -7,7 +7,7 @@ import time
 import sys
 import threading
 
-ROBOT_IP = '192.168.149.1'
+ROBOT_IP = '192.168.100.2'
 PORT = 9999
 COMMANDS = ("stall", "pose", "servo", "unload", "step")
 

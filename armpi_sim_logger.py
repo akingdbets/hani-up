@@ -83,7 +83,7 @@ GRIP_ANCHORS = [(200, 0.0873), (560, -0.55)]
 COUNTS_INIT = {1: 200, 2: 500, 3: 80, 4: 825, 5: 625, 6: 500}   # initMove
 
 GRIP_OPEN = 200             # pre_grasp_posture
-GRIP_CLOSE = 560            # grasp_posture
+GRIP_CLOSE = 530            # grasp_posture
 GRIP_PRE = GRIP_CLOSE - 80  # 480, 2단 파지 1단계
 GRIP_REL = 540              # places.pre_grasp_posture - 20
 
@@ -99,11 +99,13 @@ SERVO_SPECS = {
     # HTS-16L: 펌웨어 anti-blocking 으로 고정상수 모델이 성립하지 않음.
     #          LX-15D 값 차용 — temp1/vin1 은 참고용으로만 볼 것.
     "HTS-16L": dict(R_motor=2.40, Ke=1.55, Kt=0.96, I0=0.386,
-                    R_th=15.1, C_th=28.1, thermal_valid=False),
+                    R_th=15.1, C_th=28.1, thermal_valid=False,
+                    I_stall_max=0.15),
 }
 
 I0_STATIC_FRAC = 0.45                # I0 중 속도 무관 성분 비율
 OMEGA_NOLOAD = np.deg2rad(273.0)     # 실측 최대속도 273 deg/s
+KT_SCALE = 1.0          # <<< 추가: 전역 토크→전류 보정. 1.0 = 원본
 
 # ── 전원/배선 (ke_servo6 회귀: vbus = 7.703 − 0.318·I) ────────────────
 V_BATT_NOMINAL = 7.703
@@ -124,7 +126,7 @@ I_STALL_REF = 1.7           # A
 
 P_AUX_A = 0.30              # A  RPi5 + 확장보드 + 카메라 상시 부하
 
-LOG_DT = 0.0379             # s  실측 CSV 평균 주기 (≈26.4 Hz)
+LOG_DT = 0.1            # s  실측 CSV 평균 주기 (≈10.0 Hz)
 NOISE = dict(pos_count=0.6, vin_mV=4.0, curr_mA=6.0, vbus_V=0.004)
 
 
@@ -224,7 +226,7 @@ class ServoElectroThermal:
         mods = mods or {}
         s["R_motor"] *= mods.get("servo_R_scale", {}).get(servo_id, 1.0)
         s["R_th"] *= mods.get("servo_Rth_scale", {}).get(servo_id, 1.0)
-        s["Kt"] *= mods.get("servo_Kt_scale", {}).get(servo_id, 1.0)
+        s["Kt"] *= KT_SCALE * mods.get("servo_Kt_scale", {}).get(servo_id, 1.0)
 
         self.id, self.spec = servo_id, s
         self.R_wire = R_WIRE[servo_id]
@@ -241,6 +243,9 @@ class ServoElectroThermal:
     def step(self, tau, omega, v_bus, dt):
         s = self.spec
         i_load = abs(tau) / s["Kt"]
+        cap = s.get("I_stall_max")                          # <<< 추가
+        if cap is not None:                                 # <<< 추가
+            i_load = min(i_load, cap)                       # <<< 추가
         i_idle = s["I0"] * (I0_STATIC_FRAC + (1 - I0_STATIC_FRAC)
                             * min(1.0, abs(omega) / OMEGA_NOLOAD))
         self.I_motor = i_load + i_idle
